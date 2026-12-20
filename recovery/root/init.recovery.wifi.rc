@@ -1,0 +1,86 @@
+# Wi-Fi on demand. AERA sets sys.aera.wlan.up=1 when the user turns Wi-Fi on;
+# nothing here runs at boot, so the modem and its storage helpers stay off
+# unless Wi-Fi is used. The WCN6750 firmware runs on the modem, so the modem
+# helpers, the board data download (cnss-daemon) and the driver are all needed.
+# Vendor tools and modules come from the installed system (mounted by
+# aera-wlan-prep.sh).
+#
+# Every step is a service that signals the next one through
+# sys.aera.wlan.stage, so init's action queue is never blocked.
+
+on property:sys.aera.wlan.up=1
+    start wlan_prep
+
+on property:sys.aera.wlan.stage=prepared
+    start wlan_pd_mapper
+    start wlan_rmt_storage
+    start wlan_tftp_server
+    start wlan_wait
+
+on property:sys.aera.wlan.stage=ready
+    # the supplicant runs as the wifi user and creates its control socket here
+    mkdir /tmp/recovery 0755 root root
+    mkdir /tmp/recovery/sockets 0770 wifi wifi
+    chown wifi wifi /tmp/recovery/sockets
+    chmod 0770 /tmp/recovery/sockets
+    chown wifi wifi /vendor/etc/wifi/wpa_supplicant.conf
+    chmod 0660 /vendor/etc/wifi/wpa_supplicant.conf
+    start wpa_supplicant
+    setprop sys.aera.wlan.stage idle
+    setprop sys.aera.wlan.up 0
+
+service wlan_prep /system/bin/sh /system/bin/aera-wlan-prep.sh
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    disabled
+    oneshot
+
+service wlan_wait /system/bin/sh /system/bin/aera-wlan-wait.sh
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    disabled
+    oneshot
+
+service wlan_pd_mapper /mnt/rv/bin/pd-mapper
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    disabled
+    oneshot
+
+service wlan_rmt_storage /mnt/rv/bin/rmt_storage
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    disabled
+    oneshot
+
+service wlan_tftp_server /mnt/rv/bin/tftp_server
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    disabled
+    oneshot
+
+service wlan_cnss_daemon /mnt/rv/bin/cnss-daemon -n -l
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    disabled
+    oneshot
+
+# built from AERA's wpa_supplicant_8, so it talks to /dev/binder, not vndbinder;
+# AERA talks to it through /tmp/recovery/sockets/wlan0
+service wpa_supplicant /system/bin/wpa_supplicant -iwlan0 -Dnl80211 -c/vendor/etc/wifi/wpa_supplicant.conf -O/tmp/recovery/sockets -dd
+    interface aidl android.hardware.wifi.supplicant.ISupplicant/default
+    seclabel u:r:recovery:s0
+    user root
+    group root net_raw net_admin
+    disabled
+    oneshot
