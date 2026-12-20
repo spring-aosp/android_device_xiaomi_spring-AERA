@@ -63,9 +63,10 @@ on fs
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
-    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-4e00000.ssusb}/mode
-    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-4e00000.ssusb}/mode peripheral
-    wait /sys/class/udc/${ro.boot.usbcontroller} 1
+    # Do not force the dwc3 role through the "mode" node: the stock recovery
+    # leaves it to the cable detection, and forcing it here made the phone
+    # invisible to the host until the cable was replugged.
+    wait /sys/class/udc/${ro.boot.usbcontroller} 5
 
 on property:sys.usb.config=none && property:sys.usb.configfs=1
     write /config/usb_gadget/g1/UDC "none"
