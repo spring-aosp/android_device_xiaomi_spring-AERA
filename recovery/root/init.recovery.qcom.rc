@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Based on suchit-7x/twrp_device_xiaomi_spring and
+# AERA-Recovery/android_device_xiaomi_peridot-AERA
+
+import init.recovery.encryption.rc
+
+on early-init
+    loglevel 7
+    wait /sys/fs/selinux/enforce
+    write /sys/fs/selinux/enforce 0
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    # keep UFS awake while the recovery is starting
+    write /sys/bus/platform/devices/4804000.ufshc/auto_hibern8 0
+    write /sys/bus/platform/devices/4804000.ufshc/clkgate_enable 0
+    write /sys/bus/platform/devices/4804000.ufshc/enable_wb_buf_flush 0
+
+service aera-graphics-allocator /vendor/bin/hw/vendor.qti.hardware.display.allocator-service
+    class hal
+    seclabel u:r:recovery:s0
+    user root
+    group root graphics
+    capabilities SYS_NICE
+    oneshot
+
+# modem firmware (trusted apps), persist and the ADSP, once the kernel modules are loaded
+on property:twrp.modules.loaded=true
+    mkdir /firmware 0775 shell system
+    mkdir /vendor/firmware_mnt 0775 shell system
+    mkdir /mnt/vendor 0775 shell system
+    mkdir /mnt/vendor/persist 0775 shell system
+    mkdir /tmp/persist 0775 shell system
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    mount none /firmware /vendor/firmware_mnt bind
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist ro
+    wait /sys/kernel/boot_adsp/boot
+    write /sys/kernel/boot_adsp/boot 1
+    setprop twrp.firmware.mounted true
+
+on init
+    start vendor.boot-qti
+
+on early-fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    write /proc/sys/walt/sched_lib_name "recovery,magiskboot,Updater,updater,update_engine_sideload"
+    write /proc/sys/walt/sched_lib_mask_force 255
+
+on fs
+    write /sys/block/sda/queue/read_ahead_kb 2048
+    write /sys/block/sda/queue/nr_requests 256
+    write /sys/block/sda/queue/discard_max_bytes 134217728
+
+on boot
+    setprop sys.usb.config adb

@@ -1,0 +1,43 @@
+# Copyright (C) 2026 chickendrop89
+# SPDX-License-Identifier: GPL-3.0-only
+
+on init
+    start vendor.qseecomd
+
+# Runs after qseecomd starts
+on property:vendor.sys.listeners.registered=true
+    start vendor.ssgtzd
+    start vendor.keymint-qti
+    start vendor.gatekeeper-qti
+
+# Runs after decryption
+on property:twrp.all.users.decrypted=true
+    setprop crypto.ready 0
+
+    stop keystore2
+    stop vendor.keymint-qti
+    stop vendor.qseecomd
+    stop vendor.ssgtzd
+    stop vendor.gatekeeper-qti
+
+# Runs after decryption
+on property:twrp.all.users.decrypted=true
+    write /sys/bus/platform/devices/4804000.ufshc/auto_hibern8 10000
+    write /sys/bus/platform/devices/4804000.ufshc/clkgate_enable 1
+    write /sys/bus/platform/devices/4804000.ufshc/enable_wb_buf_flush 1
+
+# Runs if decryption failed/was canceled
+on property:of_decryption_failed=true
+    write /sys/bus/platform/devices/4804000.ufshc/auto_hibern8 10000
+    write /sys/bus/platform/devices/4804000.ufshc/clkgate_enable 1
+    write /sys/bus/platform/devices/4804000.ufshc/enable_wb_buf_flush 1
+
+# HM: Runs during decryption process
+on property:twrp.firmware.mounted=true && property:init.svc.vendor.gatekeeper-qti=running
+    exec u:r:recovery:s0 -- /system/bin/sh -c "/system/bin/sleep 1"
+
+    umount /vendor/firmware_mnt
+    umount /firmware
+    umount /mnt/vendor/persist
+
+    setprop twrp.firmware.mounted false

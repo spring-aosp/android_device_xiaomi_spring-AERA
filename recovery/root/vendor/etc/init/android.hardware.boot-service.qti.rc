@@ -1,0 +1,6 @@
+service vendor.boot-qti /vendor/bin/hw/android.hardware.boot-service.qti
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64:/vendor/odm/lib64:/bin
+    seclabel u:r:recovery:s0
+    disabled
