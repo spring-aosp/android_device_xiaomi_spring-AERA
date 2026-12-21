@@ -129,9 +129,9 @@ AERA_EXCLUDE_APEX := true
 AERA_HAS_EDL_MODE := true
 AERA_NO_HAPTICS := true
 
-# Kernel modules the recovery must have loaded for display and touch
+# Kernel modules the recovery must have loaded for display, touch and the GPU
 # (modules already loaded by init are skipped by the loader)
 TW_LOAD_VENDOR_BOOT_MODULES := true
-TW_LOAD_VENDOR_MODULES := "msm_drm.ko panel_event_notifier.ko lct_tp.ko xiaomi_tp.ko nt36xxx_spi.ko focaltech_spi.ko"
+TW_LOAD_VENDOR_MODULES := "msm_drm.ko panel_event_notifier.ko lct_tp.ko xiaomi_tp.ko nt36xxx_spi.ko focaltech_spi.ko msm_kgsl.ko"
 
 BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
