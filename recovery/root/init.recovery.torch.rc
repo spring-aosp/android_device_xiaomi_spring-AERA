@@ -1,0 +1,17 @@
+# The rear flash is a GPIO (enm-gpio, GPIO 102) that the cam_vio regulator
+# also owns, so there is no LED class device for AERA to write to. AERA's
+# flashlight writes 1 or 0 to AERA_FL_PATH1/brightness (/tmp/torch);
+# aera-torch-apply.sh turns each write into the pin level.
+
+on boot
+    mkdir /tmp/torch 0755 root root
+    write /tmp/torch/max_brightness 1
+    write /tmp/torch/brightness 0
+    chmod 0666 /tmp/torch/brightness
+    start aera-torch
+
+service aera-torch /system/bin/inotifyd /system/bin/aera-torch-apply.sh /tmp/torch/brightness:w
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    disabled

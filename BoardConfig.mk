@@ -128,6 +128,8 @@ AERA_NO_SCREEN_BLANK := true
 AERA_EXCLUDE_APEX := true
 AERA_HAS_EDL_MODE := true
 AERA_NO_HAPTICS := true
+# The torch is a GPIO; init.recovery.torch.rc bridges this file to it
+AERA_FL_PATH1 := /tmp/torch
 
 # Kernel modules the recovery must have loaded for display, touch and the GPU
 # (modules already loaded by init are skipped by the loader)
