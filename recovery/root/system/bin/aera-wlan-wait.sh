@@ -5,6 +5,13 @@
 exec >>/tmp/aera-wlan.log 2>&1
 echo "== wait $(date +%T)"
 if [ ! -d /sys/class/net/wlan0 ]; then
+    # the audio bring-up restarts the ADSP, which reboots the phone while the
+    # modem runs (init.recovery.audio.rc, aera_audio_bootstrap.sh)
+    i=0
+    while [ "$(getprop sys.aera.audio.adsp)" = "pending" ] && [ $i -lt 240 ]; do
+        sleep 0.5
+        i=$((i + 1))
+    done
     sleep 2
     [ "$(cat /sys/class/remoteproc/remoteproc2/state)" = "running" ] ||
         echo start > /sys/class/remoteproc/remoteproc2/state || echo "modem start failed"
