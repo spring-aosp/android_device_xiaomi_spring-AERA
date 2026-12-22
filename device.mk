@@ -22,3 +22,9 @@ PRODUCT_VENDOR_PROPERTIES += \
 
 # touch and panel firmware is requested from /odm/firmware
 BOARD_ROOT_EXTRA_SYMLINKS += /vendor/firmware:/vendor/odm/firmware
+
+# Audio: PAL client bridge for AERA's browser audio, and the opener that
+# makes the stock primary audio HAL register AGM/PAL
+PRODUCT_PACKAGES += \
+    aera-audio-bridge \
+    aera-audio-primary-opener
