@@ -1,0 +1,68 @@
+# Audio. AERA starts aera-audio-bridge, which runs aera_audio_bootstrap.sh and
+# then plays the browser's PCM through PAL. The bootstrap also starts here, as
+# soon as the modules are loaded, so the audio bring-up is done before the
+# modem is started for Wi-Fi: restarting the ADSP while the modem runs reboots
+# the phone, so aera-wlan-wait.sh waits while sys.aera.audio.adsp is "pending".
+#
+# The stock audio HAL, the fastrpc daemon and the pd-mapper come from the
+# installed system (mounted by aera_audio_bootstrap.sh). The HAL registers PAL
+# and AGM only when its primary device is opened, which AudioFlinger does on
+# Android and aera-audio-primary-opener does here.
+
+on init
+    setprop sys.aera.audio.adsp pending
+    # recovery does not load the vendor build.prop. Without this GSL puts its
+    # shared memory in the cached system heap and the ADSP rejects the dynamic
+    # module registration (status 2), so no graph can be opened.
+    setprop vendor.audio.gsl.shmem.dmaheap.uncached true
+
+on property:twrp.modules.loaded=true
+    start aera-audio-bootstrap
+
+service aera-audio-bootstrap /system/bin/aera_audio_bootstrap.sh
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    disabled
+    oneshot
+
+# the pd-mapper is wlan_pd_mapper (init.recovery.wifi.rc), shared with Wi-Fi
+
+service aera-audioadsprpcd /mnt/rv/bin/audioadsprpcd audiopd
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    disabled
+    oneshot
+
+# The root PD daemon of the ADSP. The graph opens and the amplifier powers up
+# without it, but the speaker stays silent.
+service aera-adsprpcd /mnt/rv/bin/adsprpcd
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    disabled
+    oneshot
+
+# The bridge reaches PAL through its HIDL server in this process, which keeps
+# a duplicate of the buffer descriptor of every write until the stream is
+# closed (25 to 100 writes a second). With the default 1024 descriptors every
+# stream dies after 10 to 40 seconds.
+service aera-audio-hal /mnt/rv/bin/hw/android.hardware.audio.service
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    rlimit nofile 1048576 1048576
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/mnt/rv/lib64/hw:/system/lib64
+    disabled
+    oneshot
+
+service aera-audio-primary-opener /system/bin/aera-audio-primary-opener
+    seclabel u:r:recovery:s0
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /system/lib64:/mnt/rv/lib64
+    disabled
+    oneshot
