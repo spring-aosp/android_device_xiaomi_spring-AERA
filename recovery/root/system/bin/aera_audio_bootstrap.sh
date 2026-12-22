@@ -47,9 +47,17 @@ trap 'adsp_settled; rmdir "$LOCK"' EXIT
 trap 'exit 143' TERM HUP INT
 
 svc_running() { [ "$(getprop init.svc.$1)" = running ]; }
+# AERA stops the audio services before it unmaps the dynamic partitions (a zip
+# install, fastbootd) and starts them again afterwards. The new HAL has not
+# registered PAL, because the opener still holds the old one, and the services
+# look healthy. The pids written to READY tell that apart.
+svc_pids() {
+    echo "$(getprop init.svc_debug_pid.aera-audio-hal)" \
+        "$(getprop init.svc_debug_pid.aera-audio-primary-opener)"
+}
 ready() {
     [ -e "$READY" ] && [ -e "$OPENED" ] && svc_running aera-audio-hal &&
-        svc_running aera-audio-primary-opener
+        svc_running aera-audio-primary-opener && [ "$(cat "$READY")" = "$(svc_pids)" ]
 }
 if ready; then
     log "already running"
@@ -96,7 +104,7 @@ start_audio() {
     rm -f "$OPENED"
     try_svc aera-audio-hal 4 && try_svc aera-audio-primary-opener 1 &&
         wait_for "$OPENED" 400 || return 1
-    : > "$READY"
+    svc_pids > "$READY"
 }
 
 # the card is up and the DSP side runs, so the HAL only died: a restart of it
