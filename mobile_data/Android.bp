@@ -1,0 +1,30 @@
+// Copyright (C) 2026 AERA Recovery Project contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// Development tool: prints the modem's SIM and registration state over QMI.
+cc_binary {
+    name: "aera-qmi-probe",
+    recovery: true,
+    srcs: ["aera_qmi_probe.cpp"],
+    cpp_std: "c++17",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}
+
+// Mobile data for AERA: talks QMI to the modem and sets up the IPA/rmnet path.
+// AERA's aera-cellular service runs it and the UI reads its status file.
+cc_binary {
+    name: "aera-cellular-provider",
+    recovery: true,
+    srcs: ["aera_cellular_provider.cpp"],
+    shared_libs: ["liblog"],
+    cpp_std: "c++17",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}

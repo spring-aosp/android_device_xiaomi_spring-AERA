@@ -28,3 +28,8 @@ BOARD_ROOT_EXTRA_SYMLINKS += /vendor/firmware:/vendor/odm/firmware
 PRODUCT_PACKAGES += \
     aera-audio-bridge \
     aera-audio-primary-opener
+
+# Mobile data: the provider AERA's aera-cellular service starts. The modem
+# helpers and drivers come from the installed system (aera-cell-prep.sh)
+PRODUCT_PACKAGES += \
+    aera-cellular-provider
