@@ -12,4 +12,11 @@ LOGMSG "---pre_rom_flash.sh start---"
 LOGMSG "Resetting the security patch date..."
 resetprop ro.build.version.security_patch 2023-12-31
 
+# Old OTA state in /metadata can make the next ROM install fail.
+mount /metadata 2>/dev/null
+if [ -d /metadata/ota ]; then
+    LOGMSG "Wiping /metadata/ota..."
+    rm -rf /metadata/ota 2>/dev/null
+fi
+
 LOGMSG "---pre_rom_flash.sh end---"
