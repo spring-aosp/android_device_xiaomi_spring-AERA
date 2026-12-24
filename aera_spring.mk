@@ -44,3 +44,6 @@ AERA_FORCE_CASEFOLDING := 1
 
 # unmount the sdcards before rebooting
 AERA_UNMOUNT_SDCARDS_BEFORE_REBOOT := 1
+
+# after a ROM install, block flashing and formatting until AERA is rebooted
+AERA_BLOCK_OPERATIONS_AFTER_ROM_FLASH := 1
