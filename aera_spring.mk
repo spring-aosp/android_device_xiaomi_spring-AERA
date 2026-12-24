@@ -38,3 +38,6 @@ AERA_USE_DMCTL := 1
 
 # always format /data as f2fs
 AERA_FORCE_DATA_FORMAT_F2FS := 1
+
+# force the casefolding props
+AERA_FORCE_CASEFOLDING := 1
