@@ -41,3 +41,6 @@ AERA_FORCE_DATA_FORMAT_F2FS := 1
 
 # force the casefolding props
 AERA_FORCE_CASEFOLDING := 1
+
+# unmount the sdcards before rebooting
+AERA_UNMOUNT_SDCARDS_BEFORE_REBOOT := 1
