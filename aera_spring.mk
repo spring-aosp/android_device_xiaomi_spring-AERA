@@ -35,3 +35,6 @@ AERA_BIND_MOUNT_SDCARD_ON_FORMAT := 1
 
 # remove the userdata device-mapper node before formatting /data
 AERA_USE_DMCTL := 1
+
+# always format /data as f2fs
+AERA_FORCE_DATA_FORMAT_F2FS := 1
