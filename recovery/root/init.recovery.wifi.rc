@@ -70,11 +70,12 @@ service wlan_tftp_server /system/bin/aera-mobile-tftp -d
     disabled
     oneshot
 
-service wlan_cnss_daemon /mnt/rv/bin/cnss-daemon -n -l
+# aera-cnss-run.sh runs /mnt/rv/bin/cnss-daemon -n -l and keeps its sockets
+# out of /data (they would stop the system's cnss-daemon after the next boot)
+service wlan_cnss_daemon /system/bin/sh /system/bin/aera-cnss-run.sh
     seclabel u:r:recovery:s0
     user root
     group root
-    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
     disabled
     oneshot
 

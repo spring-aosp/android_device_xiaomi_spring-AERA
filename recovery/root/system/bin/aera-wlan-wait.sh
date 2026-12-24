@@ -4,6 +4,8 @@
 # wlan0 appears. Sets sys.aera.wlan.stage to "ready" when finished.
 exec >>/tmp/aera-wlan.log 2>&1
 echo "== wait $(date +%T)"
+
+# wlan_cnss_daemon (aera-cnss-run.sh) keeps the cnss sockets out of /data
 if [ ! -d /sys/class/net/wlan0 ]; then
     # the audio bring-up restarts the ADSP, which reboots the phone while the
     # modem runs (init.recovery.audio.rc, aera_audio_bootstrap.sh)
