@@ -32,3 +32,6 @@ AERA_WIPE_METADATA_AFTER_DATAFORMAT := 1
 
 # avoid MTP issues after data format
 AERA_BIND_MOUNT_SDCARD_ON_FORMAT := 1
+
+# remove the userdata device-mapper node before formatting /data
+AERA_USE_DMCTL := 1
