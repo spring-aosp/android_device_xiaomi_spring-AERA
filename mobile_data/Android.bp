@@ -27,4 +27,48 @@ cc_binary {
         "-Wextra",
         "-Werror",
     ],
+    required: [
+        "aera-mobile-rmtfs",
+        "aera-mobile-tftp",
+    ],
+}
+
+// The modem reads and writes its EFS (IMEI, calibration) through these two
+// helpers. AERA's build keeps them in the ramdisk while mobile data is on.
+// Neither one may change a partition: the rmtfs copy reads the EFS partitions
+// into RAM and keeps the writes of the modem there, and the tftp copy keeps
+// the writable files of the modem in RAM. Backups and restores of EFS and
+// persist then see data that the modem is not changing underneath them.
+cc_binary {
+    name: "aera-mobile-rmtfs",
+    recovery: true,
+    stl: "none",
+    srcs: [
+        ":aera_rmtfs_sources",
+        "sharedmem-uio.c",
+        "readonly-guard.c",
+    ],
+    static_libs: ["libaera_qrtr"],
+    header_libs: ["aera_rmtfs_headers"],
+    cflags: [
+        "-D_GNU_SOURCE",
+        "-Wno-unused-parameter",
+    ],
+    ldflags: ["-Wl,--wrap=open,--wrap=openat,--wrap=__open_2,--wrap=__openat_2,--wrap=pwrite,--wrap=storage_init"],
+}
+
+cc_binary {
+    name: "aera-mobile-tftp",
+    recovery: true,
+    stl: "none",
+    srcs: [
+        ":aera_tqftpserv_sources",
+        "translate-safe.c",
+    ],
+    static_libs: ["libaera_qrtr"],
+    header_libs: ["aera_tqftpserv_headers"],
+    cflags: [
+        "-D_GNU_SOURCE",
+        "-Wno-unused-parameter",
+    ],
 }

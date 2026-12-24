@@ -51,19 +51,22 @@ service wlan_pd_mapper /mnt/rv/bin/pd-mapper
     disabled
     oneshot
 
-service wlan_rmt_storage /mnt/rv/bin/rmt_storage
+# The modem's EFS helpers are AERA's own builds with a write guard (see
+# mobile_data/Android.bp): the EFS partitions are only read, the writes of the
+# modem stay in RAM, so a backup or restore never races with the modem.
+service wlan_rmt_storage /system/bin/aera-mobile-rmtfs -r -P -o /dev/block/bootdevice/by-name
     seclabel u:r:recovery:s0
     user root
     group root
-    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    stdio_to_kmsg
     disabled
     oneshot
 
-service wlan_tftp_server /mnt/rv/bin/tftp_server
+service wlan_tftp_server /system/bin/aera-mobile-tftp -d
     seclabel u:r:recovery:s0
     user root
     group root
-    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/system/lib64
+    stdio_to_kmsg
     disabled
     oneshot
 
