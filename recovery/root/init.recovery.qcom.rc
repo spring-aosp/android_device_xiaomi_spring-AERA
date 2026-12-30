@@ -55,3 +55,6 @@ on fs
 
 on boot
     setprop sys.usb.config adb
+    # fastbootd waits for the health HAL before it opens USB. The service ships
+    # disabled and nothing else starts it.
+    start health-hal-2-1
