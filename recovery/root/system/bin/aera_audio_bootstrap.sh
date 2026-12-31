@@ -251,7 +251,15 @@ log "sound card is up"
 dsp_ups() { dmesg | grep -c "gpr_adsp_up: Q6 is Up"; }
 before=$(dsp_ups)
 log "restarting the ADSP through SSR"
-echo 1 > /sys/kernel/boot_adsp/ssr || fail "cannot restart the ADSP through SSR"
+if [ -e /sys/kernel/boot_adsp/ssr ]; then
+    echo 1 > /sys/kernel/boot_adsp/ssr || fail "cannot restart the ADSP through SSR"
+else
+    # HyperOS has no adsp-loader. Its ssr node does a shutdown and a boot,
+    # which remoteproc can do as well.
+    echo stop > $ADSP/state
+    sleep 3
+    echo start > $ADSP/state
+fi
 n=0
 while [ "$(dsp_ups)" -le "$before" ] && [ "$n" -lt 300 ]; do
     n=$((n + 1))
