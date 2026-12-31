@@ -37,12 +37,7 @@ for f in /mnt/rv/firmware/ipa_fws.*; do
     [ -e "$f" ] && ln -sf "$f" "/vendor/firmware/${f##*/}"
 done
 
-load() { # module file name, loaded module name
-    [ -d /sys/module/$2 ] && return 0
-    f=$(find /lib/modules /mnt/sd/lib/modules /mnt/rd/lib/modules -name "$1.ko" 2>/dev/null | head -1)
-    [ -n "$f" ] || { echo "module $1 not found"; return 1; }
-    insmod "$f" || echo "insmod $1 failed"
-}
+. /system/bin/aera-modload.sh
 # the IPA driver needs these (the USB gadget normally loads them already)
 load qmi_helpers qmi_helpers
 load mdt_loader mdt_loader
