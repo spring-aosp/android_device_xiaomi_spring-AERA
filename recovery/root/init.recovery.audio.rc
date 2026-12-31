@@ -50,12 +50,14 @@ service aera-adsprpcd /mnt/rv/bin/adsprpcd
 # a duplicate of the buffer descriptor of every write until the stream is
 # closed (25 to 100 writes a second). With the default 1024 descriptors every
 # stream dies after 10 to 40 seconds.
-service aera-audio-hal /mnt/rv/bin/hw/android.hardware.audio.service
+service aera-audio-hal /system/bin/sh /system/bin/aera-audio-hal.sh
     seclabel u:r:recovery:s0
     user root
     group root
     rlimit nofile 1048576 1048576
-    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/mnt/rv/lib64/hw:/system/lib64
+    # aera-vndk34: stock VNDK libraries, for a vendor that does not carry them
+    # (HyperOS keeps them outside vendor). Searched last.
+    setenv LD_LIBRARY_PATH /mnt/rv/lib64:/mnt/rv/lib64/hw:/system/lib64:/system/lib64/aera-vndk34
     disabled
     oneshot
 
