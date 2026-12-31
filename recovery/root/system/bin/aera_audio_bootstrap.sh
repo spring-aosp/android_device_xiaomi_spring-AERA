@@ -132,7 +132,7 @@ mnt() { # device dir
     mkdir -p "$2"
     grep -q " $2 " /proc/mounts && return 0
     wait_for "$1" 300 || return 1
-    mount -t ext4 -o ro "$1" "$2"
+    mount -o ro "$1" "$2"
 }
 bind() { # source target (directory or file)
     if [ -d "$1" ]; then

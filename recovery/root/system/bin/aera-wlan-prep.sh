@@ -9,7 +9,7 @@ S=$(getprop ro.boot.slot_suffix)
 
 mnt() { # device dir
     mkdir -p "$2"
-    grep -q " $2 " /proc/mounts || mount -t ext4 -o ro "$1" "$2" || echo "mount $1 failed"
+    grep -q " $2 " /proc/mounts || mount -o ro "$1" "$2" || echo "mount $1 failed"
 }
 # the installed system provides the vendor tools and the Wi-Fi modules
 mnt /dev/block/mapper/vendor$S /mnt/rv
