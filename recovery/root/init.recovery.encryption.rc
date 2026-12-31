@@ -33,11 +33,9 @@ on property:of_decryption_failed=true
     write /sys/bus/platform/devices/4804000.ufshc/enable_wb_buf_flush 1
 
 # HM: Runs during decryption process
+# init can queue this twice, and a second unmount takes away the firmware that
+# aera_audio_bootstrap.sh mounts after the first. The flag is checked when the
+# command runs, so only one run unmounts. No "$" in it: init expands the line
+# itself and rejects the shell's $( ).
 on property:twrp.firmware.mounted=true && property:init.svc.vendor.gatekeeper-qti=running
-    exec u:r:recovery:s0 -- /system/bin/sh -c "/system/bin/sleep 1"
-
-    umount /vendor/firmware_mnt
-    umount /firmware
-    umount /mnt/vendor/persist
-
-    setprop twrp.firmware.mounted false
+    exec u:r:recovery:s0 -- /system/bin/sh -c "sleep 1; getprop twrp.firmware.mounted | grep -qx true || exit 0; umount /vendor/firmware_mnt; umount /firmware; umount /mnt/vendor/persist; setprop twrp.firmware.mounted false"

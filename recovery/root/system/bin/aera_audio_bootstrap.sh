@@ -151,6 +151,14 @@ mnt /dev/block/mapper/vendor_dlkm$S /mnt/rd || fail "cannot mount vendor_dlkm"
 mnt /dev/block/mapper/system_dlkm$S /mnt/sd || fail "cannot mount system_dlkm"
 mnt /dev/block/by-name/dsp$S /mnt/dsp || fail "cannot mount dsp"
 
+# init.recovery.encryption.rc unmounts the firmware once, early in the boot, and
+# then sets this to false. A mount made before that is pulled away.
+n=0
+while [ "$(getprop twrp.firmware.mounted)" = true ] && [ "$n" -lt 100 ]; do
+    n=$((n + 1))
+    sleep 0.1
+done
+
 # modem firmware: the pd-mapper runs as system, so it must be readable by
 # everyone (see aera-wlan-prep.sh)
 if ! grep " /firmware " /proc/mounts | grep -q "fmask=0000"; then
