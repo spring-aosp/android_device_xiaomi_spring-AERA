@@ -4,10 +4,14 @@ on fs
     chmod 0664 /dev/ion
     chown system system /dev/ion
 
-service vendor.qseecomd /vendor/bin/qseecomd
+# The unlock services run from /system, with libraries in /system/lib64/aera-unlock.
+# Recovery mounts the installed ROM's vendor over /vendor while it starts, and
+# that ROM's copies may not load here: HyperOS has no libion or libdmabufheap
+# in its vendor. /vendor/lib64 keeps links for everything else.
+service vendor.qseecomd /system/bin/qseecomd
     user root
     group root drmrpc
     socket notify-topology stream 660 system drmrpc
-    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64:/vendor/odm/lib64:/bin
+    setenv LD_LIBRARY_PATH /system/lib64/aera-unlock:/system/lib64
     seclabel u:r:recovery:s0
     disabled
