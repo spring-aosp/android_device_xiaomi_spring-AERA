@@ -9,6 +9,10 @@
 # it for as long as the daemon runs, whenever it was started.
 SOCKETS="/data/vendor/wifi/sockets/cnss_user_server /data/vendor/wifi/sockets/cnss_user_client"
 export LD_LIBRARY_PATH=/mnt/rv/lib64:/system/lib64
+# Before a zip install AERA stops the services that use the installed partitions.
+# It looks only at a service's main process, this script, not at the daemon it
+# starts. Working from /mnt/rv makes AERA see it and stop both.
+cd /mnt/rv
 
 pid=
 cleanup() {
