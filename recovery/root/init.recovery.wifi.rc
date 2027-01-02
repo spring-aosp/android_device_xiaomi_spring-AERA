@@ -8,8 +8,13 @@
 # Every step is a service that signals the next one through
 # sys.aera.wlan.stage, so init's action queue is never blocked.
 
+# AERA waits 20 s for wpa_supplicant to run, then 60 s for its socket. Right
+# after boot the bring-up takes longer than 20 s, as it waits for the sound
+# setup, so the service starts at once and waits for sys.aera.wlan.radio itself.
 on property:sys.aera.wlan.up=1
+    setprop sys.aera.wlan.radio waiting
     start wlan_prep
+    start wpa_supplicant
 
 on property:sys.aera.wlan.stage=prepared
     start wlan_pd_mapper
@@ -25,6 +30,8 @@ on property:sys.aera.wlan.stage=ready
     chmod 0770 /tmp/recovery/sockets
     chown wifi wifi /vendor/etc/wifi/wpa_supplicant.conf
     chmod 0660 /vendor/etc/wifi/wpa_supplicant.conf
+    setprop sys.aera.wlan.radio ready
+    # no-op while it waits, starts it again if it gave up
     start wpa_supplicant
     setprop sys.aera.wlan.stage idle
     setprop sys.aera.wlan.up 0
@@ -80,8 +87,9 @@ service wlan_cnss_daemon /system/bin/sh /system/bin/aera-cnss-run.sh
     oneshot
 
 # built from AERA's wpa_supplicant_8, so it talks to /dev/binder, not vndbinder;
-# AERA talks to it through /tmp/recovery/sockets/wlan0
-service wpa_supplicant /system/bin/wpa_supplicant -iwlan0 -Dnl80211 -c/vendor/etc/wifi/wpa_supplicant.conf -O/tmp/recovery/sockets -dd
+# AERA talks to it through /tmp/recovery/sockets/wlan0. The script waits for
+# wlan0 and then becomes the supplicant.
+service wpa_supplicant /system/bin/sh /system/bin/aera-wlan-supplicant.sh
     interface aidl android.hardware.wifi.supplicant.ISupplicant/default
     seclabel u:r:recovery:s0
     user root
