@@ -39,6 +39,12 @@ on property:twrp.modules.loaded=true
     write /sys/kernel/boot_adsp/boot 1
     setprop twrp.firmware.mounted true
 
+# Mobile data: AERA's Network page starts aera-cellular when it opens, but the
+# quick panel button only talks to it and says "not ready yet" until it runs.
+# It leaves the modem alone until it is asked to connect.
+on property:twrp.modules.loaded=true
+    start aera-cellular
+
 on init
     start vendor.boot-qti
 
